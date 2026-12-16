@@ -1,0 +1,69 @@
+import Image from "@/components/ui/image";
+import { Reveal } from "@/components/motion/primitives";
+import type { PublicProfile } from "~/services/public.service";
+import { Blocks } from "./blocks";
+
+/** Editorial About composition, used on the home channel and (expanded) on /about. */
+export function AboutBody({ profile, expanded = false }: { profile: PublicProfile; expanded?: boolean }) {
+  return (
+    <div className="grid gap-14 md:grid-cols-12">
+      <div className="md:col-span-7">
+        {profile.summary && (
+          <Reveal>
+            <p className="display text-balance text-[clamp(1.8rem,1.2rem+2.2vw,3.2rem)] leading-[1.12] text-ivory">{profile.summary}</p>
+          </Reveal>
+        )}
+        {expanded && profile.bio.length > 0 && (
+          <Reveal className="mt-12 max-w-2xl" delay={0.1}>
+            <Blocks blocks={profile.bio} />
+          </Reveal>
+        )}
+      </div>
+      <aside className="flex flex-col gap-10 md:col-span-4 md:col-start-9">
+        {profile.portrait && (
+          <Reveal>
+            <figure className="relative">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-sm border border-line">
+                <Image src={profile.portrait.url} alt={profile.portrait.alt || profile.fullName} fill sizes="(min-width: 768px) 30vw, 100vw" className="object-cover grayscale-[35%]" />
+                <div aria-hidden className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(9,10,13,0.18)_0_1px,transparent_1px_3px)]" />
+              </div>
+              <figcaption className="meta mt-3 flex justify-between">
+                <span>{profile.fullName}</span>
+                {profile.location && <span>{profile.location}</span>}
+              </figcaption>
+            </figure>
+          </Reveal>
+        )}
+        {profile.philosophy && (
+          <Reveal delay={0.05}>
+            <h3 className="meta mb-3">Philosophy</h3>
+            <p className="text-pretty text-silver">{profile.philosophy}</p>
+          </Reveal>
+        )}
+        {profile.approach && (
+          <Reveal delay={0.1}>
+            <h3 className="meta mb-3">Approach</h3>
+            <p className="text-pretty text-silver">{profile.approach}</p>
+          </Reveal>
+        )}
+        {profile.interests.length > 0 && (
+          <Reveal delay={0.15}>
+            <h3 className="meta mb-3">Interests</h3>
+            <ul className="flex flex-wrap gap-2">
+              {profile.interests.map((i) => (
+                <li key={i} className="rounded-full border border-line-strong px-3 py-1 text-sm text-silver">
+                  {i}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        )}
+        {expanded && profile.cv && (
+          <a href={profile.cv.url} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-sm text-ivory hover:border-amber hover:text-amber" data-cursor="CV">
+            Download CV
+          </a>
+        )}
+      </aside>
+    </div>
+  );
+}
