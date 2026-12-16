@@ -1,0 +1,31 @@
+{
+  "name": "signal-atelier",
+  "version": "2.0.0",
+  "private": true,
+  "description": "THE SIGNAL ATELIER — immersive portfolio (Vite + React) with an Express + PostgreSQL backend.",
+  "workspaces": ["shared", "backend", "frontend"],
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c yellow,cyan \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w backend && npm run build -w frontend",
+    "lint": "npm run lint -w backend && npm run lint -w frontend",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w backend && npm run typecheck -w frontend",
+    "test": "npm test -w backend && npm test -w frontend",
+    "test:integration": "npm run test:integration -w backend",
+    "test:e2e": "playwright test",
+    "db:deploy": "npm run db:deploy -w backend",
+    "admin:create": "npm run admin:create -w backend --"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.63",
+    "@types/node": "^20",
+    "concurrently": "^9.2.1",
+    "pg": "^8.23.1",
+    "@node-rs/argon2": "^2.2.2",
+    "sharp": "^0.35.6",
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "typescript": "^5"
+  }
+}
