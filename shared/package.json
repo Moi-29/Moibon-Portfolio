@@ -1,0 +1,13 @@
+{
+  "name": "@atelier/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Framework-free code shared by the backend and frontend: validation schemas, content model, page registry, resource definitions.",
+  "dependencies": {
+    "zod": "3.25.76"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
