@@ -1,0 +1,633 @@
+// THE SIGNAL ATELIER — database schema
+// Conventions: cuid ids, timestamps, soft delete (deletedAt) for content that matters,
+// explicit sortOrder for curated ordering, indexes on every FK and list filter.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Auth & authorization ─────────────────────────────
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  role         Role      @default(EDITOR)
+  passwordHash String
+  isActive     Boolean   @default(true)
+  failedLogins Int       @default(0)
+  lockedUntil  DateTime?
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  sessions      Session[]
+  auditLogs     AuditLog[]
+  notifications Notification[]
+}
+
+/// Server-side record for each signed-in session. The Auth.js JWT only carries its id,
+/// so sessions can be listed and revoked, and every request is re-validated.
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  userAgent  String?
+  ipHash     String?
+  lastSeenAt DateTime  @default(now())
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Single-use tokens (password reset). Only the SHA-256 hash is stored.
+model VerificationToken {
+  identifier String
+  tokenHash  String    @unique
+  purpose    String    @default("password-reset")
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@id([identifier, tokenHash])
+  @@index([expiresAt])
+}
+
+// ───────────────────────────── Portfolio identity ─────────────────────────────
+
+enum Availability {
+  AVAILABLE
+  SELECTIVE
+  UNAVAILABLE
+}
+
+/// Singleton (id = "profile").
+model Profile {
+  id              String       @id @default("profile")
+  fullName        String
+  title           String
+  headline        String?
+  positioning     String?
+  summary         String?
+  bio             Json?
+  philosophy      String?
+  approach        String?
+  interests       String[]     @default([])
+  location        String?
+  email           String?
+  phone           String?
+  showEmail       Boolean      @default(true)
+  showPhone       Boolean      @default(false)
+  availability    Availability @default(AVAILABLE)
+  availabilityNote String?
+  primaryCtaLabel   String?
+  primaryCtaHref    String?
+  secondaryCtaLabel String?
+  secondaryCtaHref  String?
+  portraitId      String?
+  cvId            String?
+  updatedAt       DateTime     @updatedAt
+
+  portrait MediaAsset? @relation("ProfilePortrait", fields: [portraitId], references: [id], onDelete: SetNull)
+  cv       MediaAsset? @relation("ProfileCv", fields: [cvId], references: [id], onDelete: SetNull)
+}
+
+model SocialLink {
+  id        String   @id @default(cuid())
+  platform  String
+  label     String
+  url       String
+  visible   Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([visible, sortOrder])
+}
+
+enum BackgroundMode {
+  FULL
+  CALM
+  STATIC
+}
+
+/// Singleton (id = "site").
+model SiteSettings {
+  id               String         @id @default("site")
+  siteName         String         @default("The Signal Atelier")
+  introEnabled     Boolean        @default(true)
+  backgroundMode   BackgroundMode @default(FULL)
+  customCursor     Boolean        @default(true)
+  smoothScroll     Boolean        @default(true)
+  contactEnabled   Boolean        @default(true)
+  contactIntro     String?
+  footerStatement  String?
+  copyrightName    String?
+  showArchive      Boolean        @default(true)
+  maintenanceMode  Boolean        @default(false)
+  updatedAt        DateTime       @updatedAt
+}
+
+model NavigationItem {
+  id        String   @id @default(cuid())
+  label     String
+  href      String
+  channel   String?
+  visible   Boolean  @default(true)
+  external  Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([visible, sortOrder])
+}
+
+/// Singleton (id = "seo").
+model SeoSettings {
+  id            String   @id @default("seo")
+  titleTemplate String   @default("%s — The Signal Atelier")
+  defaultTitle  String   @default("The Signal Atelier")
+  description   String?
+  canonicalBase String?
+  ogImageId     String?
+  allowIndexing Boolean  @default(true)
+  twitterHandle String?
+  updatedAt     DateTime @updatedAt
+
+  ogImage MediaAsset? @relation("SeoOgImage", fields: [ogImageId], references: [id], onDelete: SetNull)
+}
+
+// ───────────────────────────── Professional content ─────────────────────────────
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum ProjectState {
+  IN_PROGRESS
+  LIVE
+  MAINTAINED
+  ARCHIVED
+  CONCEPT
+}
+
+model ProjectCategory {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  projects Project[]
+}
+
+model Project {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  title          String
+  summary        String
+  status         PublishStatus @default(DRAFT)
+  state          ProjectState  @default(LIVE)
+  featured       Boolean       @default(false)
+  sortOrder      Int           @default(0)
+  year           Int?
+  role           String?
+  client         String?
+  liveUrl        String?
+  repoUrl        String?
+  categoryId     String?
+  coverId        String?
+  // Case study (structured content blocks, validated by src/lib/content/blocks.ts)
+  overview       Json?
+  problem        Json?
+  objectives     Json?
+  architecture   Json?
+  decisions      Json?
+  implementation Json?
+  features       Json?
+  challenges     Json?
+  outcomes       Json?
+  // SEO
+  seoTitle       String?
+  seoDescription String?
+  canonicalUrl   String?
+  noIndex        Boolean       @default(false)
+  publishedAt    DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  category     ProjectCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  cover        MediaAsset?         @relation("ProjectCover", fields: [coverId], references: [id], onDelete: SetNull)
+  technologies ProjectTechnology[]
+  gallery      ProjectMedia[]
+  events       AnalyticsEvent[]
+
+  @@index([status, deletedAt, sortOrder])
+  @@index([categoryId])
+  @@index([coverId])
+  @@index([featured])
+}
+
+model ProjectTechnology {
+  projectId String
+  skillId   String
+  sortOrder Int    @default(0)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill   Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, skillId])
+  @@index([skillId])
+}
+
+model ProjectMedia {
+  id        String  @id @default(cuid())
+  projectId String
+  mediaId   String
+  caption   String?
+  sortOrder Int     @default(0)
+
+  project Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  media   MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@unique([projectId, mediaId])
+  @@index([mediaId])
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  FREELANCE
+  INTERNSHIP
+  VOLUNTEER
+}
+
+model Experience {
+  id             String         @id @default(cuid())
+  organization   String
+  position       String
+  employmentType EmploymentType @default(FULL_TIME)
+  location       String?
+  url            String?
+  startDate      DateTime
+  endDate        DateTime?
+  isCurrent      Boolean        @default(false)
+  description    String?
+  achievements   String[]       @default([])
+  visible        Boolean        @default(true)
+  sortOrder      Int            @default(0)
+  deletedAt      DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([visible, deletedAt, startDate])
+}
+
+model Education {
+  id           String    @id @default(cuid())
+  institution  String
+  degree       String
+  field        String?
+  location     String?
+  startDate    DateTime
+  endDate      DateTime?
+  isCurrent    Boolean   @default(false)
+  description  String?
+  visible      Boolean   @default(true)
+  sortOrder    Int       @default(0)
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([visible, deletedAt, startDate])
+}
+
+model Certification {
+  id              String    @id @default(cuid())
+  name            String
+  issuer          String
+  issuedAt        DateTime?
+  expiresAt       DateTime?
+  credentialId    String?
+  verificationUrl String?
+  mediaId         String?
+  visible         Boolean   @default(true)
+  sortOrder       Int       @default(0)
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  media MediaAsset? @relation("CertificationMedia", fields: [mediaId], references: [id], onDelete: SetNull)
+
+  @@index([visible, deletedAt, sortOrder])
+  @@index([mediaId])
+}
+
+model Achievement {
+  id          String    @id @default(cuid())
+  title       String
+  issuer      String?
+  date        DateTime?
+  description String?
+  url         String?
+  mediaId     String?
+  visible     Boolean   @default(true)
+  sortOrder   Int       @default(0)
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  media MediaAsset? @relation("AchievementMedia", fields: [mediaId], references: [id], onDelete: SetNull)
+
+  @@index([visible, deletedAt, sortOrder])
+  @@index([mediaId])
+}
+
+model Service {
+  id          String    @id @default(cuid())
+  title       String
+  description String
+  deliverables String[] @default([])
+  visible     Boolean   @default(true)
+  sortOrder   Int       @default(0)
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([visible, deletedAt, sortOrder])
+}
+
+model SkillCategory {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  skills Skill[]
+}
+
+/// Skills double as the technology catalogue used by projects.
+model Skill {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  categoryId  String?
+  sinceYear   Int?
+  context     String?
+  visible     Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category SkillCategory?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  projects ProjectTechnology[]
+
+  @@index([categoryId, sortOrder])
+  @@index([visible])
+}
+
+model Testimonial {
+  id         String        @id @default(cuid())
+  authorName String
+  authorRole String?
+  company    String?
+  quote      String
+  sourceUrl  String?
+  avatarId   String?
+  status     PublishStatus @default(DRAFT)
+  sortOrder  Int           @default(0)
+  deletedAt  DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  avatar MediaAsset? @relation("TestimonialAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
+
+  @@index([status, deletedAt, sortOrder])
+  @@index([avatarId])
+}
+
+// ───────────────────────────── Content management ─────────────────────────────
+
+model Page {
+  id             String   @id @default(cuid())
+  key            String   @unique
+  title          String
+  seoTitle       String?
+  seoDescription String?
+  noIndex        Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  sections PageSection[]
+}
+
+model PageSection {
+  id          String   @id @default(cuid())
+  pageId      String
+  key         String
+  eyebrow     String?
+  heading     String?
+  body        String?
+  ctaLabel    String?
+  ctaHref     String?
+  visible     Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, key])
+}
+
+// ───────────────────────────── Media ─────────────────────────────
+
+enum MediaKind {
+  IMAGE
+  DOCUMENT
+}
+
+model MediaAsset {
+  id         String    @id @default(cuid())
+  key        String    @unique
+  kind       MediaKind
+  filename   String
+  title      String?
+  alt        String?
+  mimeType   String
+  bytes      Int
+  width      Int?
+  height     Int?
+  checksum   String
+  uploadedBy String?
+  deletedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  profilePortraits Profile[]       @relation("ProfilePortrait")
+  profileCvs       Profile[]       @relation("ProfileCv")
+  seoImages        SeoSettings[]   @relation("SeoOgImage")
+  projectCovers    Project[]       @relation("ProjectCover")
+  projectGallery   ProjectMedia[]
+  certifications   Certification[] @relation("CertificationMedia")
+  achievements     Achievement[]   @relation("AchievementMedia")
+  testimonials     Testimonial[]   @relation("TestimonialAvatar")
+
+  @@index([kind, deletedAt, createdAt])
+  @@index([checksum])
+}
+
+// ───────────────────────────── Contact ─────────────────────────────
+
+enum ContactStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+enum EmailDelivery {
+  PENDING
+  SENT
+  FAILED
+  NOT_CONFIGURED
+}
+
+model ContactMessage {
+  id            String        @id @default(cuid())
+  name          String
+  email         String
+  subject       String
+  message       String
+  status        ContactStatus @default(NEW)
+  emailDelivery EmailDelivery @default(PENDING)
+  emailError    String?
+  ipHash        String?
+  userAgent     String?
+  deletedAt     DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  activity ContactActivity[]
+
+  @@index([status, deletedAt, createdAt])
+  @@index([email])
+}
+
+model ContactActivity {
+  id        String   @id @default(cuid())
+  messageId String
+  type      String
+  detail    String?
+  actorId   String?
+  createdAt DateTime @default(now())
+
+  message ContactMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId, createdAt])
+}
+
+// ───────────────────────────── Analytics ─────────────────────────────
+
+enum AnalyticsType {
+  PAGE_VIEW
+  PROJECT_VIEW
+  NAV_CLICK
+  CONTACT_SUBMIT
+}
+
+enum DeviceCategory {
+  DESKTOP
+  TABLET
+  MOBILE
+  UNKNOWN
+}
+
+/// Privacy: no IPs, no cookies for tracking. visitorHash = sha256(daily salt + ip + ua),
+/// rotating every day so visitors cannot be followed across days.
+model AnalyticsEvent {
+  id           String         @id @default(cuid())
+  type         AnalyticsType
+  path         String
+  projectId    String?
+  label        String?
+  referrerHost String?
+  device       DeviceCategory @default(UNKNOWN)
+  visitorHash  String
+  createdAt    DateTime       @default(now())
+
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([type, createdAt])
+  @@index([projectId, createdAt])
+  @@index([visitorHash, path, createdAt])
+}
+
+// ───────────────────────────── System ─────────────────────────────
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  summary   String?
+  ipHash    String?
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+  @@index([actorId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String?
+  type      String
+  title     String
+  body      String?
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}
+
+model SystemConfig {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model RateLimit {
+  key         String   @id
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@index([windowStart])
+}
