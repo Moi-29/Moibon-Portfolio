@@ -27,7 +27,7 @@ export function sessionCookieOptions(): CookieOptions {
   return {
     httpOnly: true,
     secure: e.NODE_ENV === "production",
-    sameSite: e.NODE_ENV === "production" ? "none" : "lax",
+    sameSite: "lax",
     path: "/",
     domain: e.COOKIE_DOMAIN,
     maxAge: SESSION_MAX_AGE_SECONDS * 1000,

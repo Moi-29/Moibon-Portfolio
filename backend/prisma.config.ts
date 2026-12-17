@@ -11,7 +11,11 @@ try {
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: { path: "prisma/migrations" },
-  // `prisma generate` (run on install/build) does not need a database, so a missing
-  // DATABASE_URL must not break installs. Migrate commands fail clearly without it.
-  datasource: { url: process.env.DATABASE_URL ?? "" },
+  // DATABASE_URL      → Supabase transaction pooler (used by the app at runtime)
+  // DATABASE_DIRECT_URL → Supabase direct connection (used by prisma migrate deploy)
+  // `prisma generate` needs neither; the fallback empty string prevents install failures.
+  datasource: {
+    url: process.env.DATABASE_URL ?? "",
+    directUrl: process.env.DATABASE_DIRECT_URL ?? process.env.DATABASE_URL ?? "",
+  },
 });
