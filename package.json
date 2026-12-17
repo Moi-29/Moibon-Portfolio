@@ -4,7 +4,7 @@
   "private": true,
   "description": "THE SIGNAL ATELIER — immersive portfolio (Vite + React) with an Express + PostgreSQL backend.",
   "workspaces": ["shared", "backend", "frontend"],
-  "engines": { "node": "20.x" },
+  "engines": { "node": "26.x" },
   "scripts": {
     "dev": "concurrently -k -n api,web -c yellow,cyan \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "build": "npm run build -w backend && npm run build -w frontend",
