@@ -1,16 +1,30 @@
-// Production bundle: one ESM file in dist/, npm packages kept external (installed at deploy).
+// Production bundles built with esbuild — npm packages stay external (installed at deploy).
 import { build } from "esbuild";
 
-await build({
-  entryPoints: ["src/server.ts"],
-  outfile: "dist/server.js",
+const shared = {
   bundle: true,
   platform: "node",
-  target: "node20",
+  target: "node26",
   format: "esm",
   packages: "external",
-  sourcemap: true,
   tsconfig: "tsconfig.json",
   banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
   logLevel: "info",
+};
+
+// Standalone server for local/Docker/non-Vercel deployment.
+await build({
+  ...shared,
+  entryPoints: ["src/server.ts"],
+  outfile: "dist/server.js",
+  sourcemap: true,
+});
+
+// Vercel Serverless Function — exports the Express app as the default handler.
+// Output goes to api/index.mjs at the repo root (Vercel picks it up automatically).
+await build({
+  ...shared,
+  entryPoints: ["src/vercel-entry.ts"],
+  outfile: "../api/index.mjs",
+  sourcemap: false,
 });
