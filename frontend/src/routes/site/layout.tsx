@@ -22,6 +22,11 @@ const hasIntroCookie = () => document.cookie.split("; ").some((c) => c.startsWit
 export function SiteLayout() {
   const chrome = useLoaderData() as SiteChrome;
   const { settings, profile } = chrome;
+
+  // Remove the static boot intro (index.html) the moment real data is ready.
+  React.useEffect(() => {
+    document.getElementById("boot-intro")?.remove();
+  }, []);
   const identity = profile?.fullName ?? settings.siteName;
 
   const navigation: NavItem[] = chrome.navigation.length

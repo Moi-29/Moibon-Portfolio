@@ -8,12 +8,75 @@
     <title>The Signal Atelier</title>
     <link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any" />
     <link rel="preload" href="/src/styles/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      #boot-intro {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        display: grid;
+        place-items: center;
+        background: #090a0d;
+      }
+      #boot-intro-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2rem;
+        text-align: center;
+        padding: 2rem;
+      }
+      #boot-label {
+        font-size: 0.65rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #b9bec7;
+        font-family: ui-monospace, monospace;
+        margin: 0;
+      }
+      #boot-wave-path {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: boot-wave-draw 1.2s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+      }
+      @keyframes boot-wave-draw {
+        to { stroke-dashoffset: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-wave-path { animation: none; stroke-dashoffset: 0; }
+      }
+    </style>
   </head>
   <body>
     <noscript>
       <style>[data-reveal]{opacity:1!important;transform:none!important}</style>
       This site needs JavaScript enabled.
     </noscript>
+
+    <!-- Renders before any JS executes — masks blank screen during API load -->
+    <div id="boot-intro">
+      <div id="boot-intro-inner">
+        <p id="boot-label">Acquiring signal</p>
+        <svg viewBox="0 0 600 80" style="height:4rem;width:min(42rem,86vw);color:#b9bec7;" aria-hidden="true">
+          <path
+            id="boot-wave-path"
+            pathLength="1"
+            d="M0 40 C 40 40, 50 8, 75 8 S 110 72, 150 72 S 190 8, 225 8 S 260 72, 300 40 S 340 8, 375 8 S 410 72, 450 72 S 490 8, 525 8 S 560 40, 600 40"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.2"
+          />
+        </svg>
+      </div>
+    </div>
+
+    <script>
+      // Remove immediately if intro was already seen (cookie set on first visit)
+      if (document.cookie.split(';').some(function(c) { return c.trim().startsWith('atelier_intro=seen'); })) {
+        var el = document.getElementById('boot-intro');
+        if (el) el.remove();
+      }
+    </script>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
