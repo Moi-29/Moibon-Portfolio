@@ -23,7 +23,7 @@ export const TAGS = {
 
 export type CacheTag = string;
 
-const TTL_MS = Number(process.env.PUBLIC_CACHE_TTL_MS ?? 30_000);
+const TTL_MS = Number(process.env.PUBLIC_CACHE_TTL_MS ?? 300_000);
 const MAX_ENTRIES = 500;
 
 type Entry = { value: Promise<unknown>; tags: string[]; expires: number };

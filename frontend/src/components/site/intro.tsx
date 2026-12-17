@@ -17,7 +17,7 @@ export function Intro({ name, title }: { name: string; title: string | null }) {
     document.cookie = `${INTRO_COOKIE}=seen; Max-Age=31536000; Path=/; SameSite=Lax`;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setGone(true);
     window.addEventListener("keydown", onKey);
-    const t = window.setTimeout(() => setGone(true), 2400);
+    const t = window.setTimeout(() => setGone(true), 1400);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.clearTimeout(t);
