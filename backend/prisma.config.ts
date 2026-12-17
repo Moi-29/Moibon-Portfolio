@@ -11,11 +11,7 @@ try {
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: { path: "prisma/migrations" },
-  // DATABASE_URL      → Supabase transaction pooler (used by the app at runtime)
-  // DATABASE_DIRECT_URL → Supabase direct connection (used by prisma migrate deploy)
-  // `prisma generate` needs neither; the fallback empty string prevents install failures.
-  datasource: {
-    url: process.env.DATABASE_URL ?? "",
-    directUrl: process.env.DATABASE_DIRECT_URL ?? process.env.DATABASE_URL ?? "",
-  },
+  // `prisma generate` does not need a database URL; the fallback prevents install failures.
+  // For migrations, use the Supabase direct connection URL in DATABASE_URL.
+  datasource: { url: process.env.DATABASE_URL ?? "" },
 });

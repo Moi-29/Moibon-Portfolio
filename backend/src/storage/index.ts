@@ -1,16 +1,18 @@
 import { mkdir, readFile, rm, writeFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { StorageClient } from "@supabase/storage-js";
 import { env } from "../env";
 
 /**
  * Object storage behind one interface.
- *  - s3:    any S3-compatible service (AWS S3, Cloudflare R2, Backblaze B2, MinIO). Required in production.
- *  - local: files on disk under LOCAL_STORAGE_DIR, served by GET /media/*. Development only —
- *           serverless file systems are ephemeral, so uploads would not persist across deployments.
+ *  - supabase: Supabase Storage (recommended for production with Supabase backend).
+ *  - s3:       any S3-compatible service (AWS S3, Cloudflare R2, Backblaze B2, MinIO).
+ *  - local:    files on disk under LOCAL_STORAGE_DIR, served by GET /media/*. Development only —
+ *              serverless file systems are ephemeral, so uploads would not persist across deployments.
  */
 export interface StorageDriver {
-  readonly name: "s3" | "local";
+  readonly name: "s3" | "local" | "supabase";
   put(key: string, body: Buffer, contentType: string): Promise<void>;
   delete(key: string): Promise<void>;
   publicUrl(key: string): string;
@@ -83,11 +85,53 @@ class LocalDriver implements StorageDriver {
   }
 }
 
+class SupabaseStorageDriver implements StorageDriver {
+  readonly name = "supabase" as const;
+  private client: ReturnType<InstanceType<typeof StorageClient>["from"]>;
+  private baseUrl: string;
+
+  constructor(url: string, serviceKey: string, bucket: string) {
+    const storageClient = new StorageClient(`${url}/storage/v1`, {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+    });
+    this.client = storageClient.from(bucket);
+    // Public URL pattern: {url}/storage/v1/object/public/{bucket}/{key}
+    this.baseUrl = `${url}/storage/v1/object/public/${bucket}`;
+  }
+
+  async put(key: string, body: Buffer, contentType: string) {
+    assertSafeKey(key);
+    const { error } = await this.client.upload(key, body, {
+      contentType,
+      cacheControl: "31536000",
+      upsert: true,
+    });
+    if (error) throw new Error(`Supabase Storage upload failed: ${error.message}`);
+  }
+
+  async delete(key: string) {
+    assertSafeKey(key);
+    const { error } = await this.client.remove([key]);
+    if (error) throw new Error(`Supabase Storage delete failed: ${error.message}`);
+  }
+
+  publicUrl(key: string) {
+    return `${this.baseUrl}/${key}`;
+  }
+}
+
 let driver: StorageDriver | undefined;
 export function storage(): StorageDriver {
   if (driver) return driver;
   const e = env();
-  driver = e.STORAGE_DRIVER === "s3" ? new S3Driver(e.S3_BUCKET!, e.S3_PUBLIC_URL!) : new LocalDriver(path.resolve(e.LOCAL_STORAGE_DIR));
+  if (e.STORAGE_DRIVER === "supabase") {
+    driver = new SupabaseStorageDriver(e.SUPABASE_URL!, e.SUPABASE_SERVICE_KEY!, e.SUPABASE_STORAGE_BUCKET!);
+  } else if (e.STORAGE_DRIVER === "s3") {
+    driver = new S3Driver(e.S3_BUCKET!, e.S3_PUBLIC_URL!);
+  } else {
+    driver = new LocalDriver(path.resolve(e.LOCAL_STORAGE_DIR));
+  }
   return driver;
 }
 

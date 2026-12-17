@@ -38,7 +38,7 @@ const schema = z
     EMAIL_FROM: optionalString,
     CONTACT_NOTIFY_TO: optionalString,
 
-    STORAGE_DRIVER: z.enum(["s3", "local"]).default("local"),
+    STORAGE_DRIVER: z.enum(["s3", "local", "supabase"]).default("local"),
     LOCAL_STORAGE_DIR: z.string().default("./storage"),
     S3_BUCKET: optionalString,
     S3_REGION: optionalString,
@@ -50,6 +50,12 @@ const schema = z
       .enum(["true", "false"])
       .default("false")
       .transform((v) => v === "true"),
+    /** Supabase project URL (e.g. https://abc.supabase.co) */
+    SUPABASE_URL: optionalString,
+    /** Supabase service-role key — server-side only, never sent to the browser */
+    SUPABASE_SERVICE_KEY: optionalString,
+    /** Supabase Storage bucket name (must be public) */
+    SUPABASE_STORAGE_BUCKET: optionalString,
 
     ANALYTICS_SALT: z.string().min(8).optional(),
     LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
@@ -58,6 +64,11 @@ const schema = z
     if (env.STORAGE_DRIVER === "s3") {
       for (const key of ["S3_BUCKET", "S3_REGION", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_PUBLIC_URL"] as const) {
         if (!env[key]) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [key], message: `${key} is required when STORAGE_DRIVER=s3` });
+      }
+    }
+    if (env.STORAGE_DRIVER === "supabase") {
+      for (const key of ["SUPABASE_URL", "SUPABASE_SERVICE_KEY", "SUPABASE_STORAGE_BUCKET"] as const) {
+        if (!env[key]) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [key], message: `${key} is required when STORAGE_DRIVER=supabase` });
       }
     }
   });
@@ -87,7 +98,7 @@ export function integrationStatus() {
     },
     storage: {
       driver: e.STORAGE_DRIVER,
-      productionReady: e.STORAGE_DRIVER === "s3",
+      productionReady: e.STORAGE_DRIVER === "s3" || e.STORAGE_DRIVER === "supabase",
     },
     analytics: { saltConfigured: Boolean(e.ANALYTICS_SALT) },
   };
