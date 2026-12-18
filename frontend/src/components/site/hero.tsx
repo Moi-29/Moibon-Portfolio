@@ -19,14 +19,6 @@ export function Hero({ profile }: { profile: PublicProfile }) {
   return (
     <section id="top" aria-labelledby="hero-name" className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
       <div className="shell w-full pb-16 pt-28 sm:pb-20 md:pb-28 md:pt-36">
-        <Reveal y={12}>
-          <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3 md:mb-10">
-            <span className="meta">
-              <span className="text-amber">CH 00</span> — Carrier
-            </span>
-          </div>
-        </Reveal>
-
         <h1 id="hero-name" className="display text-display text-ivory">
           <span className="signal-lock block">{first ?? profile.fullName}</span>
           {rest.length > 0 && (
@@ -69,6 +61,16 @@ export function Hero({ profile }: { profile: PublicProfile }) {
           </div>
         </div>
       </div>
+      {/* Vertical channel label — sits in the left gutter, behind description */}
+      <div
+        className="pointer-events-none absolute inset-y-0 left-0 hidden w-[var(--gutter)] flex-col items-center justify-center md:flex"
+        aria-hidden="true"
+      >
+        <span className="meta [writing-mode:vertical-rl] rotate-180 opacity-30 tracking-widest">
+          <span className="text-amber">CH 00</span> — Carrier
+        </span>
+      </div>
+
       {/* Deep background ghost label — decorative watermark with glitch hover */}
       <div className="ghost-label pointer-events-auto" aria-hidden="true">
         <span className="ghost-label__word" data-text="SOFTWARE">SOFTWARE</span>
