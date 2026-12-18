@@ -235,7 +235,7 @@
   font-weight: 400;
   letter-spacing: -0.03em;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(240, 238, 232, 0.055);
+  -webkit-text-stroke: 1px rgba(240, 238, 232, 0.22);
   position: relative;
   display: block;
 }
@@ -262,7 +262,7 @@
 }
 
 .ghost-label:hover .ghost-label__word {
-  -webkit-text-stroke: 1px rgba(240, 238, 232, 0.1);
+  -webkit-text-stroke: 1px rgba(240, 238, 232, 0.35);
   animation: ghost-noise 0.07s steps(1) infinite;
 }
 .ghost-label:hover .ghost-label__word::before {
