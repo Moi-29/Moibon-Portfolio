@@ -26,7 +26,7 @@ export function Hero({ profile }: { profile: PublicProfile }) {
           )}
         </h1>
 
-        <div className="mt-5 grid gap-6 md:mt-6 md:gap-10 md:grid-cols-12 md:items-end">
+        <div className="mt-8 grid gap-6 md:mt-8 md:gap-10 md:grid-cols-12 md:items-end">
           <Reveal className="md:col-span-6" delay={0.35}>
             <p className="meta mb-3 !text-silver">{profile.title}</p>
             {profile.headline && <p className="text-lede text-balance text-ivory">{profile.headline}</p>}

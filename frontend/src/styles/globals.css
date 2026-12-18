@@ -307,7 +307,7 @@
   align-items: flex-start;
   user-select: none;
   line-height: 0.88;
-  margin-top: 2rem;
+  margin-top: 1.25rem;
 }
 .ghost-label-mobile .ghost-label__word {
   font-size: clamp(2.8rem, 13vw, 4.5rem);
