@@ -17,7 +17,7 @@ export function Hero({ profile }: { profile: PublicProfile }) {
   const [first, ...rest] = profile.fullName.split(" ");
 
   return (
-    <section id="top" aria-labelledby="hero-name" className="relative flex min-h-[100svh] flex-col justify-end">
+    <section id="top" aria-labelledby="hero-name" className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
       <div className="shell w-full pb-28 pt-36 sm:pb-20">
         <Reveal y={12}>
           <div className="mb-10 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -64,6 +64,12 @@ export function Hero({ profile }: { profile: PublicProfile }) {
           </Reveal>
         </div>
       </div>
+      {/* Deep background ghost label — decorative watermark with glitch hover */}
+      <div className="ghost-label pointer-events-auto" aria-hidden="true">
+        <span className="ghost-label__word" data-text="SOFTWARE">SOFTWARE</span>
+        <span className="ghost-label__word" data-text="ENGINEER">ENGINEER</span>
+      </div>
+
       <a href="#about" className="meta absolute bottom-8 left-[var(--gutter)] hidden items-center gap-2 hover:!text-ivory sm:flex">
         <ArrowDownRight className="size-3.5" aria-hidden /> Tune in
       </a>
