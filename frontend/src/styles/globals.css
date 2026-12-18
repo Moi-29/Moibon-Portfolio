@@ -230,13 +230,13 @@
     row-gap: 3.5rem;
   }
   .about-grid__heading {
-    grid-column: 1 / 13;
+    grid-column: 1 / 8;
     grid-row: 1;
     order: unset;
   }
   .about-grid__portrait {
     grid-column: 9 / 13;
-    grid-row: 2;
+    grid-row: 1 / 3;
     order: unset;
   }
   .about-grid__content {
