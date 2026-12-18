@@ -24,11 +24,6 @@ export function Hero({ profile }: { profile: PublicProfile }) {
             <span className="meta">
               <span className="text-amber">CH 00</span> — Carrier
             </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-obsidian/40 px-3 py-1 text-xs text-silver backdrop-blur-sm">
-              <span className={`size-1.5 rounded-full ${status.tone}`} aria-hidden />
-              {profile.availabilityNote ?? status.label}
-            </span>
-            {profile.location && <span className="meta">{profile.location}</span>}
           </div>
         </Reveal>
 
@@ -39,11 +34,15 @@ export function Hero({ profile }: { profile: PublicProfile }) {
           )}
         </h1>
 
-        <div className="mt-5 grid gap-6 md:mt-10 md:gap-10 md:grid-cols-12 md:items-end">
+        <div className="mt-5 grid gap-6 md:mt-6 md:gap-10 md:grid-cols-12 md:items-end">
           <Reveal className="md:col-span-6" delay={0.35}>
             <p className="meta mb-3 !text-silver">{profile.title}</p>
             {profile.headline && <p className="text-lede text-balance text-ivory">{profile.headline}</p>}
             {profile.positioning && <p className="mt-4 max-w-xl text-pretty text-muted">{profile.positioning}</p>}
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-line-strong bg-obsidian/40 px-3 py-1 text-xs text-silver backdrop-blur-sm">
+              <span className={`size-1.5 rounded-full ${status.tone}`} aria-hidden />
+              {profile.availabilityNote ?? status.label}
+            </div>
           </Reveal>
           <Reveal className="flex flex-wrap items-center gap-4 md:col-span-6 md:justify-end" delay={0.5}>
             {primary && (
