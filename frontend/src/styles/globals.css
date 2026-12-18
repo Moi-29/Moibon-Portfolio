@@ -303,7 +303,6 @@
 
 /* Mobile ghost label — in content flow, below buttons */
 .ghost-label-mobile {
-  display: flex;
   flex-direction: column;
   align-items: flex-start;
   user-select: none;

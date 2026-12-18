@@ -18,9 +18,9 @@ export function Hero({ profile }: { profile: PublicProfile }) {
 
   return (
     <section id="top" aria-labelledby="hero-name" className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
-      <div className="shell w-full pb-16 pt-28 sm:pb-20 sm:pt-36">
+      <div className="shell w-full pb-28 pt-36 max-md:pb-16 max-md:pt-28 sm:pb-20">
         <Reveal y={12}>
-          <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3 md:mb-10">
+          <div className="mb-10 flex flex-wrap items-center gap-x-6 gap-y-3 max-md:mb-5">
             <span className="meta">
               <span className="text-amber">CH 00</span> — Carrier
             </span>
@@ -39,7 +39,7 @@ export function Hero({ profile }: { profile: PublicProfile }) {
           )}
         </h1>
 
-        <div className="mt-5 grid gap-6 md:mt-10 md:gap-10 md:grid-cols-12 md:items-end">
+        <div className="mt-10 grid gap-10 max-md:mt-5 max-md:gap-6 md:grid-cols-12 md:items-end">
           <Reveal className="md:col-span-6" delay={0.35}>
             <p className="meta mb-3 !text-silver">{profile.title}</p>
             {profile.headline && <p className="text-lede text-balance text-ivory">{profile.headline}</p>}
@@ -64,7 +64,7 @@ export function Hero({ profile }: { profile: PublicProfile }) {
           </Reveal>
 
           {/* Mobile ghost label — in flow, below buttons, hidden on md+ */}
-          <div className="ghost-label-mobile md:hidden" aria-hidden="true">
+          <div className="ghost-label-mobile flex md:!hidden" aria-hidden="true">
             <span className="ghost-label__word" data-text="SOFTWARE">SOFTWARE</span>
             <span className="ghost-label__word" data-text="ENGINEER">ENGINEER</span>
           </div>
