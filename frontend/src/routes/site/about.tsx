@@ -21,7 +21,7 @@ export function AboutPage() {
       <section className="shell pb-[var(--section-pad)] pt-40">
         <div className="about-grid">
           <div className="about-grid__heading">
-            <ChannelHeader as="h1" index={1} section={{ ...intro, heading: intro.heading ?? profile.fullName }} className="mb-20" />
+            <ChannelHeader as="h1" index={1} section={{ ...intro, heading: intro.heading ?? profile.fullName }} />
           </div>
 
           {profile.portrait && (
