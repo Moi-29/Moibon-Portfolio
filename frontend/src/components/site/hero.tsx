@@ -17,7 +17,7 @@ export function Hero({ profile }: { profile: PublicProfile }) {
   const [first, ...rest] = profile.fullName.split(" ");
 
   return (
-    <section id="top" aria-labelledby="hero-name" className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
+    <section id="top" aria-labelledby="hero-name" className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden">
       <div className="shell w-full pb-16 pt-28 sm:pb-20 md:pb-28 md:pt-36">
         <h1 id="hero-name" className="display text-display text-ivory">
           <span className="signal-lock block">{first ?? profile.fullName}</span>
