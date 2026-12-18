@@ -7,7 +7,7 @@ import { load } from "@/api/http";
 import { Meta } from "@/components/site/meta";
 import { Hero } from "@/components/site/hero";
 import { ChannelHeader } from "@/components/site/channel";
-import { AboutBody } from "@/components/site/about-teaser";
+import { AboutBody, AboutPortrait } from "@/components/site/about-teaser";
 import { Transmissions } from "@/components/site/transmissions";
 import { Trace } from "@/components/site/trace";
 import { experienceToTrace } from "@/components/site/trace-data";
@@ -53,10 +53,19 @@ export function HomePage() {
     about:
       profile.summary || profile.philosophy || profile.approach || profile.interests.length
         ? (s, i) => (
-            <>
-              <ChannelHeader index={i} section={s} className="mb-16" />
-              <AboutBody profile={profile} />
-            </>
+            <div className="about-grid">
+              <div className="about-grid__heading">
+                <ChannelHeader index={i} section={s} />
+              </div>
+              {profile.portrait && (
+                <aside className="about-grid__portrait">
+                  <AboutPortrait profile={profile} />
+                </aside>
+              )}
+              <div className="about-grid__content">
+                <AboutBody profile={profile} />
+              </div>
+            </div>
           )
         : null,
     projects: home.projects.length
