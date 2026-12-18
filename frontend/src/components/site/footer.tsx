@@ -4,6 +4,12 @@ import type { SiteChrome } from "~/services/public.service";
 import type { NavItem } from "@/lib/navigation";
 import { safeHref } from "@/lib/utils";
 
+/** Convert page paths to home-page hash anchors so footer links scroll to sections. */
+function toHashHref(href: string): string {
+  if (href === "/" || href.startsWith("http") || href.startsWith("#") || href.startsWith("/#")) return href;
+  return `/#${href.replace(/^\//, "")}`;
+}
+
 export function SiteFooter({ chrome, navigation }: { chrome: SiteChrome; navigation: NavItem[] }) {
   const { settings, profile, social } = chrome;
   const owner = settings.copyrightName ?? profile?.fullName ?? settings.siteName;
@@ -25,9 +31,9 @@ export function SiteFooter({ chrome, navigation }: { chrome: SiteChrome; navigat
             <li className="meta mb-2">Channels</li>
             {navigation.map((n) => (
               <li key={n.id}>
-                <Link href={n.href} className="text-sm text-silver hover:text-ivory">
+                <a href={toHashHref(n.href)} className="text-sm text-silver hover:text-ivory">
                   {n.label}
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
