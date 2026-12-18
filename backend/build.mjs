@@ -20,10 +20,12 @@ await build({
   sourcemap: true,
 });
 
-// Vercel Serverless Function — exports the Express app as the default handler.
-// Output goes to api/index.mjs at the repo root (Vercel picks it up automatically).
+// Vercel Serverless Function — bundle all JS packages into the file; only keep native
+// addons external (sharp, argon2). api/package.json installs those at function runtime.
 await build({
   ...shared,
+  packages: undefined,
+  external: ["sharp", "@node-rs/argon2"],
   entryPoints: ["src/vercel-entry.ts"],
   outfile: "../api/index.mjs",
   sourcemap: false,
