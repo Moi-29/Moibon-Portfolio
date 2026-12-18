@@ -27,7 +27,7 @@ export function AboutPage() {
 
           {/* Image — after heading in mobile source order; spans rows 1-2 on desktop */}
           {profile.portrait && (
-            <aside className="md:col-span-4 md:col-start-9 md:[grid-row:1/3]">
+            <aside className="md:col-span-4 md:col-start-9 md:row-start-1 md:row-end-3">
               <AboutPortrait profile={profile} />
             </aside>
           )}
