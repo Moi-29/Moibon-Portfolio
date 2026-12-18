@@ -4,7 +4,7 @@ import type { PageMeta } from "~/seo";
 import { load } from "@/api/http";
 import { Meta } from "@/components/site/meta";
 import { ChannelHeader } from "@/components/site/channel";
-import { AboutBody } from "@/components/site/about-teaser";
+import { AboutBody, AboutPortrait } from "@/components/site/about-teaser";
 
 type Data = { profile: PublicProfile; page: Awaited<ReturnType<typeof getPageContent>>; meta: PageMeta };
 
@@ -17,11 +17,20 @@ export function AboutPage() {
   const intro = page.sections.intro!;
   return (
     <>
-    <Meta meta={meta} />
-    <section className="shell pb-[var(--section-pad)] pt-40">
-      <ChannelHeader as="h1" index={1} section={{ ...intro, heading: intro.heading ?? profile.fullName }} className="mb-20" />
-      <AboutBody profile={profile} expanded />
-    </section>
+      <Meta meta={meta} />
+      <section className="shell pb-[var(--section-pad)] pt-40">
+        <div className="grid gap-14 md:grid-cols-12">
+          <div className="md:col-span-7">
+            <ChannelHeader as="h1" index={1} section={{ ...intro, heading: intro.heading ?? profile.fullName }} className="mb-20" />
+            <AboutBody profile={profile} expanded />
+          </div>
+          {profile.portrait && (
+            <aside className="md:col-span-4 md:col-start-9">
+              <AboutPortrait profile={profile} />
+            </aside>
+          )}
+        </div>
+      </section>
     </>
   );
 }
