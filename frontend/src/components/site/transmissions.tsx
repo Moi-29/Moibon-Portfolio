@@ -1,11 +1,12 @@
 import * as React from "react";
 import { Link } from "@/lib/router";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, LayoutGrid, AlignJustify } from "lucide-react";
+import { ArrowUpRight, ExternalLink, LayoutGrid, AlignJustify } from "lucide-react";
 import type { ProjectCard } from "~/services/public.service";
 import { ProjectVisual } from "./project-visual";
 import { useMotionPreference } from "@/components/motion/motion-preference";
 import { pad2, cn } from "@/lib/utils";
+import { safeHref } from "@/lib/utils";
 
 const STATE_LABEL: Record<ProjectCard["state"], string> = {
   IN_PROGRESS: "In progress",
@@ -15,57 +16,114 @@ const STATE_LABEL: Record<ProjectCard["state"], string> = {
   CONCEPT: "Concept",
 };
 
+const STATE_COLOR: Record<ProjectCard["state"], string> = {
+  LIVE: "text-success",
+  IN_PROGRESS: "text-amber",
+  MAINTAINED: "text-info",
+  ARCHIVED: "text-muted",
+  CONCEPT: "text-muted",
+};
+
 type View = "grid" | "list";
 
-/* ── Grid card — equal 2-col ────────────────────────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════════════════════
+   GRID CARD
+══════════════════════════════════════════════════════════════════════════════ */
 function GridCard({ project, index }: { project: ProjectCard; index: number }) {
-  return (
-    <Link
-      href={`/projects/${project.slug}`}
-      className="group relative block aspect-[4/3] overflow-hidden rounded-sm bg-graphite"
-      data-cursor="View"
-    >
-      <ProjectVisual
-        media={project.cover}
-        slug={project.slug}
-        title={project.title}
-        className="absolute inset-0 size-full transition-transform duration-700 ease-[var(--ease-signal)] group-hover:scale-105"
-        sizes="(min-width:768px) 50vw, 100vw"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-obsidian/95 via-obsidian/40 to-obsidian/10 transition-opacity duration-500 group-hover:opacity-80" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(9,10,13,0.12)_0_1px,transparent_1px_3px)]" />
+  const live = project.liveUrl ? safeHref(project.liveUrl) : null;
 
-      <div className="absolute left-0 right-0 top-0 flex items-start justify-between p-5">
-        <span className="meta text-amber opacity-80 transition-opacity group-hover:opacity-100">TX-{pad2(index + 1)}</span>
-        {project.category && (
-          <span className="meta rounded-full border border-line-strong bg-obsidian/60 px-3 py-1 backdrop-blur-sm">
-            {project.category.name}
-          </span>
-        )}
+  return (
+    <article className="group flex flex-col overflow-hidden rounded-md border border-line-strong bg-surface transition-all duration-500 hover:border-amber/30 hover:shadow-[0_0_40px_-8px_rgba(233,166,75,0.15)]">
+      {/* ── Image half ── */}
+      <div className="relative aspect-[16/10] overflow-hidden bg-graphite">
+        <ProjectVisual
+          media={project.cover}
+          slug={project.slug}
+          title={project.title}
+          className="absolute inset-0 size-full transition-transform duration-700 ease-[var(--ease-signal)] group-hover:scale-105"
+          sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
+        />
+        {/* scan-line overlay */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(9,10,13,0.08)_0_1px,transparent_1px_3px)]" />
+        {/* Number badge */}
+        <span className="meta absolute left-4 top-4 rounded-full border border-line-strong bg-obsidian/70 px-3 py-1 text-amber backdrop-blur-sm">
+          TX-{pad2(index + 1)}
+        </span>
+        {/* State badge */}
+        <span className={cn("meta absolute right-4 top-4 rounded-full border border-line-strong bg-obsidian/70 px-3 py-1 backdrop-blur-sm", STATE_COLOR[project.state])}>
+          {STATE_LABEL[project.state]}
+        </span>
+        {/* Amber accent line on hover */}
+        <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-amber transition-all duration-500 ease-[var(--ease-signal)] group-hover:w-full" />
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 p-5 md:p-7">
-        <h3 className="display text-[clamp(1.6rem,2.5vw,2.8rem)] leading-[0.98] text-ivory transition-colors duration-300 group-hover:text-amber-soft">
+      {/* ── Description half ── */}
+      <div className="flex flex-1 flex-col gap-4 p-5">
+        {/* Category + year */}
+        <div className="flex items-center justify-between">
+          {project.category && (
+            <span className="meta text-muted">{project.category.name}</span>
+          )}
+          {project.year && <span className="meta text-muted">{project.year}</span>}
+        </div>
+
+        {/* Title */}
+        <h3 className="display text-[clamp(1.3rem,1.8vw,1.7rem)] leading-[1.05] text-ivory transition-colors duration-300 group-hover:text-amber-soft">
           {project.title}
         </h3>
-        <p className="mt-2 line-clamp-2 max-w-lg translate-y-2 text-sm text-silver/80 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+
+        {/* Summary */}
+        <p className="line-clamp-2 flex-1 text-sm leading-relaxed text-muted">
           {project.summary}
         </p>
-        <div className="mt-4 flex items-center justify-between">
-          <span className="meta flex gap-3 text-muted">
-            {project.year && <span>{project.year}</span>}
-            <span className={project.state === "LIVE" ? "text-success" : undefined}>{STATE_LABEL[project.state]}</span>
-          </span>
-          <span className="inline-flex size-9 items-center justify-center rounded-full border border-line-strong bg-obsidian/60 text-muted backdrop-blur-sm transition-all duration-300 group-hover:border-amber/60 group-hover:bg-amber group-hover:text-obsidian">
-            <ArrowUpRight className="size-4" aria-hidden />
-          </span>
+
+        {/* Technologies */}
+        {project.technologies.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {project.technologies.slice(0, 4).map((t) => (
+              <span key={t.slug} className="meta rounded-xs border border-line-strong px-2 py-0.5 text-muted/80">
+                {t.name}
+              </span>
+            ))}
+            {project.technologies.length > 4 && (
+              <span className="meta rounded-xs border border-line-strong px-2 py-0.5 text-muted/50">
+                +{project.technologies.length - 4}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Buttons */}
+        <div className="flex gap-2 pt-1">
+          {live && (
+            <a
+              href={live}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-sm bg-amber px-4 text-[13px] font-medium text-obsidian transition-colors hover:bg-amber-soft"
+            >
+              <ExternalLink className="size-3.5" /> Live
+            </a>
+          )}
+          <Link
+            href={`/projects/${project.slug}`}
+            className={cn(
+              "inline-flex h-9 items-center justify-center gap-1.5 rounded-sm border border-line-strong px-4 text-[13px] text-ivory transition-colors hover:border-amber/50 hover:text-amber-soft",
+              live ? "flex-1" : "flex-1",
+            )}
+          >
+            Details <ArrowUpRight className="size-3.5" />
+          </Link>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }
 
-/* ── Grid view — strict 2 columns ───────────────────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════════════════════
+   GRID VIEW — 3 columns
+══════════════════════════════════════════════════════════════════════════════ */
 function GridView({ projects, offset }: { projects: ProjectCard[]; offset: number }) {
   return (
     <motion.div
@@ -74,7 +132,7 @@ function GridView({ projects, offset }: { projects: ProjectCard[]; offset: numbe
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="grid gap-3 sm:grid-cols-2"
+      className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
     >
       {projects.map((p, i) => (
         <GridCard key={p.id} project={p} index={offset + i} />
@@ -83,89 +141,113 @@ function GridView({ projects, offset }: { projects: ProjectCard[]; offset: numbe
   );
 }
 
-/* ── Cinematic list row ─────────────────────────────────────────────────────── */
-function CinematicRow({ project, index }: { project: ProjectCard; index: number }) {
-  const [hovered, setHovered] = React.useState(false);
+/* ══════════════════════════════════════════════════════════════════════════════
+   LIST ROW — horizontal card with full detail
+══════════════════════════════════════════════════════════════════════════════ */
+function ListRow({ project, index }: { project: ProjectCard; index: number }) {
+  const live = project.liveUrl ? safeHref(project.liveUrl) : null;
   const { reduced } = useMotionPreference();
 
   return (
-    <Link
-      href={`/projects/${project.slug}`}
-      className="group relative flex items-center overflow-hidden border-b border-line py-7 md:py-10"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      data-cursor="View"
+    <motion.article
+      initial={reduced ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: (index % 5) * 0.07 }}
+      className="group grid grid-cols-1 overflow-hidden rounded-md border border-line-strong bg-surface transition-all duration-500 hover:border-amber/30 hover:shadow-[0_0_40px_-8px_rgba(233,166,75,0.12)] md:grid-cols-12"
     >
-      {/* Background image reveal */}
-      <AnimatePresence>
-        {hovered && !reduced && (
-          <motion.div
-            className="pointer-events-none absolute inset-0"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <ProjectVisual
-              media={project.cover}
-              slug={project.slug}
-              title={project.title}
-              className="absolute inset-0 size-full"
-              sizes="100vw"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-obsidian/98 via-obsidian/80 to-obsidian/50" />
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(9,10,13,0.1)_0_1px,transparent_1px_3px)]" />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* ── Cover image ── */}
+      <div className="relative aspect-[16/9] overflow-hidden bg-graphite md:col-span-4 md:aspect-auto md:min-h-[220px]">
+        <ProjectVisual
+          media={project.cover}
+          slug={project.slug}
+          title={project.title}
+          className="absolute inset-0 size-full transition-transform duration-700 ease-[var(--ease-signal)] group-hover:scale-105"
+          sizes="(min-width:768px) 33vw, 100vw"
+        />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(9,10,13,0.08)_0_1px,transparent_1px_3px)]" />
+        {/* Amber accent on hover */}
+        <div className="absolute bottom-0 right-0 top-0 w-0 bg-gradient-to-r from-transparent to-amber/20 transition-all duration-500 group-hover:w-full md:bottom-auto md:left-0 md:right-0 md:h-0 md:w-full md:group-hover:h-[2px]" />
+      </div>
 
-      {/* Row content */}
-      <div className="relative z-10 grid w-full grid-cols-12 items-center gap-4">
-        {/* Index */}
-        <div className="col-span-1 hidden md:block">
-          <span className="meta text-amber transition-opacity duration-300 group-hover:opacity-100 opacity-50">
-            {pad2(index + 1)}
-          </span>
+      {/* ── Detail panel ── */}
+      <div className="flex flex-col gap-4 p-5 md:col-span-8 md:p-7">
+        {/* Top row: number + meta */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <span className="meta text-amber">TX-{pad2(index + 1)}</span>
+            {project.category && (
+              <span className="meta rounded-full border border-line-strong px-3 py-0.5 text-muted">
+                {project.category.name}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            {project.year && <span className="meta text-muted">{project.year}</span>}
+            <span className={cn("meta rounded-full border border-line-strong px-3 py-0.5", STATE_COLOR[project.state])}>
+              {STATE_LABEL[project.state]}
+            </span>
+          </div>
         </div>
 
         {/* Title */}
-        <div className="col-span-10 md:col-span-6">
-          <p className="meta mb-1 text-muted md:hidden">TX-{pad2(index + 1)}</p>
-          <h3 className="display text-[clamp(1.8rem,1rem+3vw,3.8rem)] leading-[0.95] text-ivory transition-[color,letter-spacing] duration-500 group-hover:text-amber-soft group-hover:tracking-tight">
-            {project.title}
-          </h3>
-        </div>
+        <h3 className="display text-[clamp(1.5rem,2.2vw,2.4rem)] leading-[1.0] text-ivory transition-colors duration-300 group-hover:text-amber-soft">
+          {project.title}
+        </h3>
 
-        {/* Meta */}
-        <div className="col-span-10 flex flex-col gap-1 md:col-span-4 md:items-end md:text-right">
-          {project.category && (
-            <span className="meta translate-x-0 text-muted transition-all duration-300 group-hover:text-silver">
-              {project.category.name}
-            </span>
+        {/* Role */}
+        {project.role && (
+          <p className="meta text-muted">{project.role}</p>
+        )}
+
+        {/* Summary */}
+        <p className="line-clamp-2 max-w-2xl text-sm leading-relaxed text-silver/70">
+          {project.summary}
+        </p>
+
+        {/* Technologies */}
+        {project.technologies.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {project.technologies.slice(0, 6).map((t) => (
+              <span key={t.slug} className="meta rounded-xs border border-line-strong px-2.5 py-1 text-muted/80 transition-colors group-hover:border-amber/20 group-hover:text-silver">
+                {t.name}
+              </span>
+            ))}
+            {project.technologies.length > 6 && (
+              <span className="meta rounded-xs border border-line-strong px-2.5 py-1 text-muted/50">
+                +{project.technologies.length - 6}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Buttons */}
+        <div className="mt-auto flex flex-wrap gap-2 pt-1">
+          {live && (
+            <a
+              href={live}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 items-center gap-2 rounded-sm bg-amber px-5 text-[13px] font-medium text-obsidian transition-colors hover:bg-amber-soft"
+            >
+              <ExternalLink className="size-3.5" /> Live preview
+            </a>
           )}
-          <span className="meta flex flex-wrap gap-x-3 gap-y-1 md:justify-end">
-            {project.year && <span className="text-muted">{project.year}</span>}
-            <span className={cn("transition-colors duration-300", project.state === "LIVE" ? "text-success" : "text-muted")}>
-              {STATE_LABEL[project.state]}
-            </span>
-          </span>
-          <p className="mt-1 max-w-xs text-xs text-muted/60 opacity-0 transition-opacity duration-500 group-hover:opacity-100 line-clamp-1">
-            {project.summary}
-          </p>
-        </div>
-
-        {/* Arrow */}
-        <div className="col-span-1 hidden md:flex justify-end">
-          <span className="inline-flex size-10 items-center justify-center rounded-full border border-line-strong text-muted transition-all duration-300 group-hover:border-amber group-hover:bg-amber group-hover:text-obsidian">
-            <ArrowUpRight className="size-4" />
-          </span>
+          <Link
+            href={`/projects/${project.slug}`}
+            className="inline-flex h-9 items-center gap-2 rounded-sm border border-line-strong px-5 text-[13px] text-ivory transition-colors hover:border-amber/50 hover:text-amber-soft"
+          >
+            View details <ArrowUpRight className="size-3.5" />
+          </Link>
         </div>
       </div>
-    </Link>
+    </motion.article>
   );
 }
 
-/* ── Cinematic list view ────────────────────────────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════════════════════
+   LIST VIEW
+══════════════════════════════════════════════════════════════════════════════ */
 function ListView({ projects, offset }: { projects: ProjectCard[]; offset: number }) {
   return (
     <motion.div
@@ -174,16 +256,18 @@ function ListView({ projects, offset }: { projects: ProjectCard[]; offset: numbe
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="border-t border-line"
+      className="flex flex-col gap-4"
     >
       {projects.map((p, i) => (
-        <CinematicRow key={p.id} project={p} index={offset + i} />
+        <ListRow key={p.id} project={p} index={offset + i} />
       ))}
     </motion.div>
   );
 }
 
-/* ── Main export ────────────────────────────────────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════════════════════
+   MAIN EXPORT
+══════════════════════════════════════════════════════════════════════════════ */
 export function Transmissions({ projects, offset = 0 }: { projects: ProjectCard[]; offset?: number }) {
   const [view, setView] = React.useState<View>("grid");
 
