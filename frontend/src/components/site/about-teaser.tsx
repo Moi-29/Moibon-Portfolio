@@ -10,7 +10,7 @@ export function AboutBody({ profile, expanded = false }: { profile: PublicProfil
       <div className="md:col-span-7">
         {profile.summary && (
           <Reveal>
-            <p className="display text-balance text-[clamp(1.8rem,1.2rem+2.2vw,3.2rem)] leading-[1.12] text-ivory">{profile.summary}</p>
+            <p className="text-pretty text-base leading-relaxed text-ivory">{profile.summary}</p>
           </Reveal>
         )}
         {expanded && profile.bio.length > 0 && (
