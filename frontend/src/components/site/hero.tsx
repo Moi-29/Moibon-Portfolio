@@ -1,5 +1,5 @@
 import { Link } from "@/lib/router";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Magnetic, Reveal } from "@/components/motion/primitives";
 import type { PublicProfile } from "~/services/public.service";
 import { safeHref } from "@/lib/utils";
@@ -77,9 +77,6 @@ export function Hero({ profile }: { profile: PublicProfile }) {
         <span className="ghost-label__word" data-text="ENGINEER">ENGINEER</span>
       </div>
 
-      <a href="#about" className="meta absolute bottom-8 left-[var(--gutter)] hidden items-center gap-2 hover:!text-ivory sm:flex">
-        <ArrowDownRight className="size-3.5" aria-hidden /> Tune in
-      </a>
     </section>
   );
 }
