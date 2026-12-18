@@ -18,9 +18,9 @@ export function Hero({ profile }: { profile: PublicProfile }) {
 
   return (
     <section id="top" aria-labelledby="hero-name" className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
-      <div className="shell w-full pb-28 pt-36 max-md:pb-16 max-md:pt-28 sm:pb-20">
+      <div className="shell w-full pb-16 pt-28 sm:pb-20 md:pb-28 md:pt-36">
         <Reveal y={12}>
-          <div className="mb-10 flex flex-wrap items-center gap-x-6 gap-y-3 max-md:mb-5">
+          <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3 md:mb-10">
             <span className="meta">
               <span className="text-amber">CH 00</span> — Carrier
             </span>
@@ -39,7 +39,7 @@ export function Hero({ profile }: { profile: PublicProfile }) {
           )}
         </h1>
 
-        <div className="mt-10 grid gap-10 max-md:mt-5 max-md:gap-6 md:grid-cols-12 md:items-end">
+        <div className="mt-5 grid gap-6 md:mt-10 md:gap-10 md:grid-cols-12 md:items-end">
           <Reveal className="md:col-span-6" delay={0.35}>
             <p className="meta mb-3 !text-silver">{profile.title}</p>
             {profile.headline && <p className="text-lede text-balance text-ivory">{profile.headline}</p>}
