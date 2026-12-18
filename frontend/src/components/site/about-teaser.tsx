@@ -23,10 +23,52 @@ export function AboutPortrait({ profile }: { profile: PublicProfile }) {
 
 /**
  * Editorial About composition.
- * On /about the portrait is rendered by the page in its own grid column.
- * On the home channel the portrait is included inline here.
+ * expanded=false (home channel): 2-column — summary left, portrait + details right.
+ * expanded=true (/about page): single column of content; portrait is handled by the page.
  */
 export function AboutBody({ profile, expanded = false }: { profile: PublicProfile; expanded?: boolean }) {
+  if (!expanded) {
+    return (
+      <div className="grid gap-14 md:grid-cols-12">
+        <div className="md:col-span-7">
+          {profile.summary && (
+            <Reveal>
+              <p className="text-pretty text-base leading-relaxed text-ivory">{profile.summary}</p>
+            </Reveal>
+          )}
+        </div>
+        <aside className="flex flex-col gap-10 md:col-span-4 md:col-start-9">
+          {profile.portrait && <AboutPortrait profile={profile} />}
+          {profile.philosophy && (
+            <Reveal delay={0.05}>
+              <h3 className="meta mb-3">Philosophy</h3>
+              <p className="text-pretty text-silver">{profile.philosophy}</p>
+            </Reveal>
+          )}
+          {profile.approach && (
+            <Reveal delay={0.1}>
+              <h3 className="meta mb-3">Approach</h3>
+              <p className="text-pretty text-silver">{profile.approach}</p>
+            </Reveal>
+          )}
+          {profile.interests.length > 0 && (
+            <Reveal delay={0.15}>
+              <h3 className="meta mb-3">Interests</h3>
+              <ul className="flex flex-wrap gap-2">
+                {profile.interests.map((i) => (
+                  <li key={i} className="rounded-full border border-line-strong px-3 py-1 text-sm text-silver">
+                    {i}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          )}
+        </aside>
+      </div>
+    );
+  }
+
+  // /about page — portrait is in its own grid column in the page, so just flow content.
   return (
     <div className="flex flex-col gap-10">
       {profile.summary && (
@@ -34,7 +76,7 @@ export function AboutBody({ profile, expanded = false }: { profile: PublicProfil
           <p className="text-pretty text-base leading-relaxed text-ivory">{profile.summary}</p>
         </Reveal>
       )}
-      {expanded && profile.bio.length > 0 && (
+      {profile.bio.length > 0 && (
         <Reveal className="max-w-2xl" delay={0.1}>
           <Blocks blocks={profile.bio} />
         </Reveal>
@@ -63,17 +105,12 @@ export function AboutBody({ profile, expanded = false }: { profile: PublicProfil
           </ul>
         </Reveal>
       )}
-      {expanded && profile.cv && (
+      {profile.cv && (
         <Reveal delay={0.2}>
           <a href={profile.cv.url} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-sm text-ivory hover:border-amber hover:text-amber" data-cursor="CV">
             Download CV
           </a>
         </Reveal>
-      )}
-      {!expanded && profile.portrait && (
-        <div className="mt-4">
-          <AboutPortrait profile={profile} />
-        </div>
       )}
     </div>
   );
