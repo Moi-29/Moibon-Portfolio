@@ -301,6 +301,31 @@
   100% { transform: translate(-2px,  1px); clip-path: inset(25% 0 50% 0); }
 }
 
+/* Mobile ghost label — in content flow, below buttons */
+.ghost-label-mobile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  user-select: none;
+  line-height: 0.88;
+  margin-top: 2rem;
+}
+.ghost-label-mobile .ghost-label__word {
+  font-size: clamp(2.8rem, 13vw, 4.5rem);
+}
+.ghost-label-mobile:hover .ghost-label__word {
+  -webkit-text-stroke: 1px rgba(240, 238, 232, 0.35);
+  animation: ghost-noise 0.07s steps(1) infinite;
+}
+.ghost-label-mobile:hover .ghost-label__word::before {
+  opacity: 1;
+  animation: ghost-red 0.07s steps(1) infinite;
+}
+.ghost-label-mobile:hover .ghost-label__word::after {
+  opacity: 1;
+  animation: ghost-blue 0.07s steps(1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
