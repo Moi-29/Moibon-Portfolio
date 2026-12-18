@@ -30,15 +30,12 @@ export function AboutBody({ profile, expanded = false }: { profile: PublicProfil
   if (!expanded) {
     return (
       <div className="grid gap-14 md:grid-cols-12">
-        <div className="md:col-span-7">
+        <div className="flex flex-col gap-10 md:col-span-7">
           {profile.summary && (
             <Reveal>
               <p className="text-pretty text-base leading-relaxed text-ivory">{profile.summary}</p>
             </Reveal>
           )}
-        </div>
-        <aside className="flex flex-col gap-10 md:col-span-4 md:col-start-9">
-          {profile.portrait && <AboutPortrait profile={profile} />}
           {profile.philosophy && (
             <Reveal delay={0.05}>
               <h3 className="meta mb-3">Philosophy</h3>
@@ -63,7 +60,12 @@ export function AboutBody({ profile, expanded = false }: { profile: PublicProfil
               </ul>
             </Reveal>
           )}
-        </aside>
+        </div>
+        {profile.portrait && (
+          <aside className="md:col-span-4 md:col-start-9">
+            <AboutPortrait profile={profile} />
+          </aside>
+        )}
       </div>
     );
   }
