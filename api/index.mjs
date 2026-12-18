@@ -112770,6 +112770,11 @@ async function loadSource(src) {
     if (!r5.ok) return null;
     return Buffer.from(await r5.arrayBuffer());
   }
+  if (e5.SUPABASE_URL && e5.SUPABASE_STORAGE_BUCKET && src.startsWith(`${e5.SUPABASE_URL}/storage/v1/object/public/${e5.SUPABASE_STORAGE_BUCKET}/`)) {
+    const r5 = await fetch(src);
+    if (!r5.ok) return null;
+    return Buffer.from(await r5.arrayBuffer());
+  }
   return null;
 }
 filesRouter.get("/api/image", async (req2, res) => {

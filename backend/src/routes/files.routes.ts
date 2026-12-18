@@ -63,6 +63,11 @@ async function loadSource(src: string): Promise<Buffer | null> {
     if (!r.ok) return null;
     return Buffer.from(await r.arrayBuffer());
   }
+  if (e.SUPABASE_URL && e.SUPABASE_STORAGE_BUCKET && src.startsWith(`${e.SUPABASE_URL}/storage/v1/object/public/${e.SUPABASE_STORAGE_BUCKET}/`)) {
+    const r = await fetch(src);
+    if (!r.ok) return null;
+    return Buffer.from(await r.arrayBuffer());
+  }
   return null;
 }
 
