@@ -29,42 +29,35 @@ export function AboutPortrait({ profile }: { profile: PublicProfile }) {
 export function AboutBody({ profile, expanded = false }: { profile: PublicProfile; expanded?: boolean }) {
   if (!expanded) {
     return (
-      <div className="grid gap-14 md:grid-cols-12">
-        <div className="flex flex-col gap-10 md:col-span-7">
-          {profile.summary && (
-            <Reveal>
-              <p className="text-pretty text-base leading-relaxed text-ivory">{profile.summary}</p>
-            </Reveal>
-          )}
-          {profile.philosophy && (
-            <Reveal delay={0.05}>
-              <h3 className="meta mb-3">Philosophy</h3>
-              <p className="text-pretty text-silver">{profile.philosophy}</p>
-            </Reveal>
-          )}
-          {profile.approach && (
-            <Reveal delay={0.1}>
-              <h3 className="meta mb-3">Approach</h3>
-              <p className="text-pretty text-silver">{profile.approach}</p>
-            </Reveal>
-          )}
-          {profile.interests.length > 0 && (
-            <Reveal delay={0.15}>
-              <h3 className="meta mb-3">Interests</h3>
-              <ul className="flex flex-wrap gap-2">
-                {profile.interests.map((i) => (
-                  <li key={i} className="rounded-full border border-line-strong px-3 py-1 text-sm text-silver">
-                    {i}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          )}
-        </div>
-        {profile.portrait && (
-          <aside className="md:col-span-4 md:col-start-9">
-            <AboutPortrait profile={profile} />
-          </aside>
+      <div className="flex flex-col gap-10">
+        {profile.summary && (
+          <Reveal>
+            <p className="text-pretty text-base leading-relaxed text-ivory">{profile.summary}</p>
+          </Reveal>
+        )}
+        {profile.philosophy && (
+          <Reveal delay={0.05}>
+            <h3 className="meta mb-3">Philosophy</h3>
+            <p className="text-pretty text-silver">{profile.philosophy}</p>
+          </Reveal>
+        )}
+        {profile.approach && (
+          <Reveal delay={0.1}>
+            <h3 className="meta mb-3">Approach</h3>
+            <p className="text-pretty text-silver">{profile.approach}</p>
+          </Reveal>
+        )}
+        {profile.interests.length > 0 && (
+          <Reveal delay={0.15}>
+            <h3 className="meta mb-3">Interests</h3>
+            <ul className="flex flex-wrap gap-2">
+              {profile.interests.map((i) => (
+                <li key={i} className="rounded-full border border-line-strong px-3 py-1 text-sm text-silver">
+                  {i}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         )}
       </div>
     );
