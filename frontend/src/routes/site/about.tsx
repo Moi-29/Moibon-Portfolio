@@ -19,16 +19,23 @@ export function AboutPage() {
     <>
       <Meta meta={meta} />
       <section className="shell pb-[var(--section-pad)] pt-40">
-        <div className="grid gap-14 md:grid-cols-12">
+        <div className="grid gap-10 md:grid-cols-12 md:gap-x-14 md:gap-y-0">
+          {/* Row 1 — heading */}
           <div className="md:col-span-7">
             <ChannelHeader as="h1" index={1} section={{ ...intro, heading: intro.heading ?? profile.fullName }} className="mb-20" />
-            <AboutBody profile={profile} expanded />
           </div>
+
+          {/* Image — after heading in mobile source order; spans rows 1-2 on desktop */}
           {profile.portrait && (
-            <aside className="md:col-span-4 md:col-start-9">
+            <aside className="md:col-span-4 md:col-start-9 md:row-start-1 md:row-span-2">
               <AboutPortrait profile={profile} />
             </aside>
           )}
+
+          {/* Row 2 — content */}
+          <div className="md:col-span-7">
+            <AboutBody profile={profile} expanded />
+          </div>
         </div>
       </section>
     </>
