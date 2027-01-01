@@ -1,65 +1,53 @@
 import { Link } from "@/lib/router";
-import { ArrowUpRight } from "lucide-react";
 import type { SiteChrome } from "~/services/public.service";
 import type { NavItem } from "@/lib/navigation";
 import { safeHref } from "@/lib/utils";
 
-/** Convert page paths to home-page hash anchors so footer links scroll to sections. */
-function toHashHref(href: string): string {
-  if (href === "/" || href.startsWith("http") || href.startsWith("#") || href.startsWith("/#")) return href;
-  return `/#${href.replace(/^\//, "")}`;
-}
+const toHash = (href: string) => (href === "/" || /^(http|#|\/#)/.test(href) ? href : `/#${href.replace(/^\//, "")}`);
 
 export function SiteFooter({ chrome, navigation }: { chrome: SiteChrome; navigation: NavItem[] }) {
   const { settings, profile, social } = chrome;
   const owner = settings.copyrightName ?? profile?.fullName ?? settings.siteName;
-  const year = new Date().getFullYear();
+  const link = "text-silver transition hover:translate-x-1 hover:text-amber inline-block";
   return (
-    <footer className="relative border-t border-line">
-      <div className="shell grid gap-14 py-16 md:grid-cols-12 md:py-24">
-        <div className="md:col-span-7">
-          <p className="meta mb-6">End of transmission</p>
-          <p className="display max-w-3xl text-balance text-headline text-ivory">{settings.footerStatement ?? owner}</p>
+    <footer id="site-footer" className="relative overflow-hidden border-t border-line bg-obsidian/90">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber to-transparent" aria-hidden />
+      <div className="shell py-14">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-line-strong bg-gradient-to-br from-surface to-graphite p-8 md:flex-row md:items-center md:p-10">
+          <p className="display max-w-2xl text-3xl text-balance text-ivory md:text-5xl">{settings.footerStatement ?? owner}</p>
           {profile?.email && (
-            <a href={`mailto:${profile.email}`} className="mt-8 inline-flex items-center gap-2 text-lede text-silver underline decoration-line-strong underline-offset-8 hover:text-amber hover:decoration-amber" data-cursor="Write">
-              {profile.email}
-            </a>
+            <a href={`mailto:${profile.email}`} className="shrink-0 rounded-full bg-amber px-7 py-3 text-sm font-medium text-obsidian hover:bg-amber-soft">Email me ↗</a>
           )}
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-10 md:col-span-5 md:justify-items-end">
-          <ul className="flex flex-col gap-2.5">
-            <li className="meta mb-2">Channels</li>
-            {navigation.map((n) => (
-              <li key={n.id}>
-                <a href={toHashHref(n.href)} className="text-sm text-silver hover:text-ivory">
-                  {n.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          {social.length > 0 && (
-            <ul className="flex flex-col gap-2.5">
-              <li className="meta mb-2">Elsewhere</li>
-              {social.map((s) => {
-                const href = safeHref(s.url);
-                return href ? (
-                  <li key={s.id}>
-                    <a href={href} target="_blank" rel="noopener noreferrer me" className="group inline-flex items-center gap-1 text-sm text-silver hover:text-ivory">
-                      {s.label}
-                      <ArrowUpRight className="size-3 opacity-50 group-hover:opacity-100" aria-hidden />
-                    </a>
-                  </li>
-                ) : null;
-              })}
+        <div className="grid gap-10 py-12 sm:grid-cols-3">
+          <div>
+            <p className="display text-2xl text-ivory">{owner}</p>
+            {profile?.title && <p className="mt-2 text-sm text-muted">{profile.title}</p>}
+            {profile?.location && <p className="meta mt-3">{profile.location}</p>}
+          </div>
+          <nav aria-label="Footer">
+            <p className="meta mb-4">Explore</p>
+            <ul className="flex flex-col gap-2 text-sm">
+              {navigation.map((n) => (
+                <li key={n.id}><Link href={toHash(n.href)} className={link}>{n.label}</Link></li>
+              ))}
             </ul>
+          </nav>
+          {social.length > 0 && (
+            <div>
+              <p className="meta mb-4">Connect</p>
+              <ul className="flex flex-col gap-2 text-sm">
+                {social.map((s) => safeHref(s.url) && (
+                  <li key={s.id}><a href={safeHref(s.url)!} target="_blank" rel="noopener noreferrer me" className={link}>{s.label} ↗</a></li>
+                ))}
+              </ul>
+            </div>
           )}
-        </nav>
-      </div>
-      <div className="shell flex flex-col gap-2 border-t border-line py-6 pb-24 sm:flex-row sm:items-center sm:justify-between lg:pb-6">
-        <p className="meta">
-          © {year} {owner}
-        </p>
-        {profile?.location && <p className="meta">{profile.location}</p>}
+        </div>
+        <div className="flex items-center justify-between gap-4 border-t border-line pb-16 pt-6 lg:pb-0">
+          <p className="meta">© {new Date().getFullYear()} {owner}</p>
+          <a href="#content" className="meta hover:!text-amber">Back to top ↑</a>
+        </div>
       </div>
     </footer>
   );

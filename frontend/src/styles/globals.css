@@ -50,7 +50,7 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --section-pad: clamp(5rem, 3rem + 9vw, 11rem);
+    --section-pad: clamp(3rem, 2rem + 3vw, 5rem);
     --gutter: clamp(1.25rem, 0.6rem + 3vw, 3.5rem);
     --rail-width: 0px;
   }
@@ -372,4 +372,13 @@
   .intro-overlay {
     display: none;
   }
+}
+
+@keyframes skill-roll { to { transform: translateX(-50%); } }
+.skill-track { display: flex; width: max-content; animation: skill-roll var(--roll, 30s) linear infinite; }
+.skill-track:hover { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .skill-track { animation: none; width: auto; }
+  .skill-track > [aria-hidden] { display: none; }
+  .skill-track > ul { flex-wrap: wrap; }
 }

@@ -5,7 +5,8 @@ import { load } from "@/api/http";
 import { Meta } from "@/components/site/meta";
 import { ChannelHeader, EmptyChannel } from "@/components/site/channel";
 import { Trace } from "@/components/site/trace";
-import { educationToTrace, experienceToTrace } from "@/components/site/trace-data";
+import { EducationList } from "@/components/site/education-list";
+import { experienceToTrace } from "@/components/site/trace-data";
 
 type Data = {
   page: Awaited<ReturnType<typeof getPageContent>>;
@@ -23,14 +24,14 @@ export function ExperiencePage() {
   const intro = page.sections.intro!;
   const edu = page.sections.education!;
   return (
-    <section className="shell pb-[var(--section-pad)] pt-40">
+    <section id="experience" className="shell pb-[var(--section-pad)] pt-40">
       <Meta meta={meta} />
       <ChannelHeader as="h1" index={3} section={intro} className="mb-20" />
       {experience.length ? <Trace entries={experience.map(experienceToTrace)} label="Experience" /> : <EmptyChannel title="The trace is empty." message="Professional experience will appear here once it is published." />}
       {education.length > 0 && edu.visible && (
-        <div className="mt-32">
+        <div id="education" className="mt-16 scroll-mt-24">
           <ChannelHeader index={3} section={edu} className="mb-16" />
-          <Trace entries={education.map(educationToTrace)} label="Education" />
+          <EducationList items={education} />
         </div>
       )}
     </section>

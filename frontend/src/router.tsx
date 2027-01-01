@@ -2,12 +2,6 @@ import { createBrowserRouter, Outlet, ScrollRestoration } from "react-router";
 import { RootBoundary, SiteBoundary, NotFoundRoute } from "./routes/shared/boundaries";
 import { SiteLayout, siteLayoutLoader } from "./routes/site/layout";
 import { HomePage, homeLoader } from "./routes/site/home";
-import { AboutPage, aboutLoader } from "./routes/site/about";
-import { ProjectsPage, projectsLoader } from "./routes/site/projects";
-import { ProjectPage, projectLoader } from "./routes/site/project";
-import { ExperiencePage, experienceLoader } from "./routes/site/experience";
-import { SkillsPage, skillsLoader } from "./routes/site/skills";
-import { ContactPage, contactLoader } from "./routes/site/contact";
 
 function Root() {
   return (
@@ -23,7 +17,7 @@ export const router = createBrowserRouter([
   {
     element: <Root />,
     errorElement: <RootBoundary />,
-    HydrateFallback: () => null,
+    HydrateFallback: () => <div role="status" aria-label="Loading" className="fixed inset-x-0 top-0 h-0.5 animate-pulse bg-amber" />,
     children: [
       {
         id: "site",
@@ -33,12 +27,12 @@ export const router = createBrowserRouter([
         errorElement: <SiteBoundary />,
         children: [
           { index: true, loader: homeLoader, element: <HomePage /> },
-          { path: "about", loader: aboutLoader, element: <AboutPage /> },
-          { path: "projects", loader: projectsLoader, element: <ProjectsPage /> },
-          { path: "projects/:slug", loader: projectLoader, element: <ProjectPage /> },
-          { path: "experience", loader: experienceLoader, element: <ExperiencePage /> },
-          { path: "skills", loader: skillsLoader, element: <SkillsPage /> },
-          { path: "contact", loader: contactLoader, element: <ContactPage /> },
+          { path: "about", lazy: () => import("./routes/site/about").then((m) => ({ loader: m.aboutLoader, Component: m.AboutPage })) },
+          { path: "projects", lazy: () => import("./routes/site/projects").then((m) => ({ loader: m.projectsLoader, Component: m.ProjectsPage })) },
+          { path: "projects/:slug", lazy: () => import("./routes/site/project").then((m) => ({ loader: m.projectLoader, Component: m.ProjectPage })) },
+          { path: "experience", lazy: () => import("./routes/site/experience").then((m) => ({ loader: m.experienceLoader, Component: m.ExperiencePage })) },
+          { path: "skills", lazy: () => import("./routes/site/skills").then((m) => ({ loader: m.skillsLoader, Component: m.SkillsPage })) },
+          { path: "contact", lazy: () => import("./routes/site/contact").then((m) => ({ loader: m.contactLoader, Component: m.ContactPage })) },
         ],
       },
       {

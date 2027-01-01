@@ -1,6 +1,7 @@
 import Image from "@/components/ui/image";
-import { ArrowUpRight, BadgeCheck } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { PublicArchive } from "~/services/public.service";
+import { Certificates } from "./certificates";
 import { Reveal } from "@/components/motion/primitives";
 import { formatMonthYear, pad2, safeHref } from "@/lib/utils";
 
@@ -33,35 +34,10 @@ export function Archive({ archive }: { archive: PublicArchive }) {
         </div>
       )}
 
-      {(certifications.length > 0 || achievements.length > 0) && (
-        <div className="grid gap-16 lg:grid-cols-2">
-          {certifications.length > 0 && (
-            <div>
-              <h3 className="meta mb-6">Certifications</h3>
-              <ul className="border-t border-line">
-                {certifications.map((c) => {
-                  const href = safeHref(c.verificationUrl);
-                  return (
-                    <li key={c.id} className="flex items-start justify-between gap-6 border-b border-line py-5">
-                      <div>
-                        <p className="text-ivory">{c.name}</p>
-                        <p className="meta mt-1">
-                          {c.issuer}
-                          {c.issuedAt && ` · ${formatMonthYear(c.issuedAt)}`}
-                          {c.credentialId && ` · ID ${c.credentialId}`}
-                        </p>
-                      </div>
-                      {href && (
-                        <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1 text-xs text-silver hover:text-amber">
-                          <BadgeCheck className="size-3.5" aria-hidden /> Verify
-                        </a>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
+      {certifications.length > 0 && <Certificates items={certifications} />}
+
+      {achievements.length > 0 && (
+        <div id="recognition">
           {achievements.length > 0 && (
             <div>
               <h3 className="meta mb-6">Recognition</h3>
