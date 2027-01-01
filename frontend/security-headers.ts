@@ -16,6 +16,7 @@ export function securityHeaders(opts: { apiUrl?: string; mediaUrl?: string; dev?
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${api} ${media}`.replace(/\s+/g, " ").trim(),
     "font-src 'self'",
+    `frame-src 'self' ${api} ${media}`.trim(),
     `connect-src 'self' ${api}${opts.dev ? " ws:" : ""}`.replace(/\s+/g, " ").trim(),
     "worker-src 'self' blob:",
     "object-src 'none'",

@@ -27,7 +27,7 @@ export function ProjectsPage() {
   const intro = page.sections.intro!;
 
   return (
-    <section className="shell pb-[var(--section-pad)] pt-40">
+    <section id="projects" className="shell pb-[var(--section-pad)] pt-40">
       <Meta meta={meta} />
       <ChannelHeader as="h1" index={2} section={intro} className="mb-14" />
       {categories.length > 1 && (

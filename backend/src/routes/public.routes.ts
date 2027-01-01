@@ -26,6 +26,12 @@ import { contactSchema } from "@shared/validation/contact";
  */
 export const publicRouter = Router();
 
+// Let the CDN answer public reads instantly and refresh them in the background.
+publicRouter.use((req, res, next) => {
+  if (req.method === "GET") res.set("Vercel-CDN-Cache-Control", "public, s-maxage=30, stale-while-revalidate=86400");
+  next();
+});
+
 const slugSchema = z.string().regex(/^[a-z0-9-]{1,80}$/);
 
 publicRouter.get("/chrome", handle(null, "none", () => getSiteChrome()));
@@ -33,7 +39,7 @@ publicRouter.get("/chrome", handle(null, "none", () => getSiteChrome()));
 publicRouter.get(
   "/home",
   handle(null, "none", async () => {
-    const [chrome, profile, page, home, experience, spectrum, archive, meta] = await Promise.all([
+    const [chrome, profile, page, home, experience, spectrum, archive, meta, education] = await Promise.all([
       getSiteChrome(),
       getProfile(),
       getPageContent("home"),
@@ -42,6 +48,7 @@ publicRouter.get(
       getSkillSpectrum(),
       getArchive(),
       pageMeta("home"),
+      getEducation(),
     ]);
     const jsonLd = profile
       ? [
@@ -54,7 +61,7 @@ publicRouter.get(
           }),
         ]
       : [];
-    return { profile, page, home, experience, spectrum, archive, meta: { ...meta, jsonLd } };
+    return { profile, page, home, experience, spectrum, archive, education, meta: { ...meta, jsonLd } };
   }),
 );
 

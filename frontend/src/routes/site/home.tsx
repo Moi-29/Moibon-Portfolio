@@ -1,7 +1,7 @@
 import { Link } from "@/lib/router";
 import { useLoaderData, useRouteLoaderData } from "react-router";
 import { ArrowUpRight } from "lucide-react";
-import type { getArchive, getExperience, getHomeProjects, getPageContent, getProfile, getSkillSpectrum, PublicArchive, SiteChrome } from "~/services/public.service";
+import type { getArchive, getExperience, getHomeProjects, getPageContent, getProfile, getSkillSpectrum, PublicArchive, PublicEducation, SiteChrome } from "~/services/public.service";
 import type { PageMeta } from "~/seo";
 import { load } from "@/api/http";
 import { Meta } from "@/components/site/meta";
@@ -12,6 +12,7 @@ import { Transmissions } from "@/components/site/transmissions";
 import { Trace } from "@/components/site/trace";
 import { experienceToTrace } from "@/components/site/trace-data";
 import { Spectrum } from "@/components/site/spectrum";
+import { EducationList } from "@/components/site/education-list";
 import { Archive } from "@/components/site/archive";
 import { UplinkForm } from "@/components/site/uplink-form";
 import { NotBroadcasting } from "@/components/site/not-broadcasting";
@@ -26,6 +27,7 @@ type HomeData = {
   spectrum: Awaited2<typeof getSkillSpectrum>;
   archive: Awaited2<typeof getArchive>;
   meta: PageMeta;
+  education?: PublicEducation[];
 };
 
 function archiveIsEmpty(a: PublicArchive) {
@@ -38,7 +40,7 @@ export function homeLoader({ request }: { request: Request }) {
 
 export function HomePage() {
   const chrome = useRouteLoaderData("site") as SiteChrome;
-  const { profile, page, home, experience, spectrum, archive, meta } = useLoaderData() as HomeData;
+  const { profile, page, home, experience, spectrum, archive, meta, education = [] } = useLoaderData() as HomeData;
 
   if (!profile)
     return (
@@ -96,6 +98,12 @@ export function HomePage() {
               <Link href="/experience" className="meta mt-4 inline-flex items-center gap-1 hover:!text-ivory">
                 Full trace <ArrowUpRight className="size-3" />
               </Link>
+            )}
+            {education.length > 0 && (
+              <div id="education" className="mt-12 scroll-mt-24">
+                <h3 className="meta mb-5">Education</h3>
+                <EducationList items={education} />
+              </div>
             )}
           </>
         )

@@ -19,7 +19,7 @@ export function ContactPage() {
   const intro = page.sections.intro!;
   const { profile, social, settings } = chrome;
   return (
-    <section className="shell pb-[var(--section-pad)] pt-40">
+    <section id="contact" className="shell pb-[var(--section-pad)] pt-40">
       <Meta meta={meta} />
       <ChannelHeader as="h1" index={6} section={{ ...intro, body: intro.body ?? settings.contactIntro }} className="mb-20" />
       <div className="grid gap-16 lg:grid-cols-12">
